@@ -107,26 +107,6 @@ const userStatus = document.getElementById("user-status");
 const loginTab = document.getElementById("login-tab");
 const registerTab = document.getElementById("register-tab");
 const authCarousel = document.getElementById("auth-carousel");
-const viewMode = document.getElementById("view-mode");
-
-function aplicarModoVisualizacao(modo) {
-  const modoValido = modo === "mobile" ? "mobile" : "auto";
-  if (modoValido === "mobile") {
-    document.documentElement.dataset.layoutMode = "mobile";
-  } else {
-    delete document.documentElement.dataset.layoutMode;
-  }
-  const mobileAtivo = modoValido === "mobile";
-  viewMode.setAttribute("aria-checked", String(mobileAtivo));
-  viewMode.setAttribute("aria-label", mobileAtivo ? "Desativar design mobile" : "Ativar design mobile");
-  viewMode.title = mobileAtivo ? "Desativar design mobile" : "Ativar design mobile";
-  localStorage.setItem("modo-visualizacao", modoValido);
-}
-
-aplicarModoVisualizacao(localStorage.getItem("modo-visualizacao"));
-viewMode.addEventListener("click", () => {
-  aplicarModoVisualizacao(document.documentElement.dataset.layoutMode === "mobile" ? "auto" : "mobile");
-});
 const carouselSlides = [...authCarousel.querySelectorAll(".carousel-slide")];
 const carouselDots = [...authCarousel.querySelectorAll(".carousel-dots button")];
 let carouselIndex = 0;
