@@ -24,6 +24,8 @@ from etp_obras import gerar_etp_obras
 from etp_obras_docx_exporter import gerar_etp_obras_docx
 from tr import gerar_tr, listar_tipos_tr
 from tr_docx_exporter import gerar_tr_docx
+from dfpp import gerar_dfpp
+from dfpp_docx_exporter import gerar_dfpp_docx
 from requisicao import (ler_orcamento, gerar_requisicao, ler_relacao_pneus,
                         gerar_requisicoes_pneus, ler_demonstrativo_impressoras,
                         gerar_requisicao_impressoras, ler_saldos_materiais_construcao,
@@ -59,6 +61,10 @@ class DFDRequest(BaseModel):
 
 
 class ETPRequest(BaseModel):
+    dados: dict[str, Any]
+
+
+class DFPPRequest(BaseModel):
     dados: dict[str, Any]
 
 
@@ -469,6 +475,30 @@ def generate_etp(request: Request, dados_request: ETPRequest) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"success": True, "resultado": resultado}
+
+
+@app.post("/api/dfpp/generate")
+def generate_dfpp(request: Request, dados_request: DFPPRequest) -> dict[str, Any]:
+    exigir_acesso_dados_documento(request.state.usuario, dados_request.dados)
+    try:
+        resultado = gerar_dfpp(dados_request.dados)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"success": True, "resultado": resultado}
+
+
+@app.post("/api/dfpp/download")
+def download_dfpp(request: Request, dados_request: DFPPRequest) -> StreamingResponse:
+    exigir_acesso_dados_documento(request.state.usuario, dados_request.dados)
+    try:
+        conteudo, nome_arquivo = gerar_dfpp_docx(dados_request.dados)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return StreamingResponse(
+        BytesIO(conteudo),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{nome_arquivo}"'},
+    )
 
 
 @app.post("/api/etp/download")

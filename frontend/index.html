@@ -216,6 +216,10 @@
           <b><span class="ion-icon icon-clipboard" aria-hidden="true"></span></b>
           <span><strong>TR</strong><small>Termo de referência</small></span>
         </button>
+        <button id="show-dfpp" class="step" type="button">
+          <b><span class="ion-icon icon-search" aria-hidden="true"></span></b>
+          <span><strong>DFPP</strong><small>Formalização da pesquisa de preços</small></span>
+        </button>
         <button id="show-requisicao" class="step" type="button">
           <b><span class="ion-icon icon-document" aria-hidden="true"></span></b>
           <span><strong>Requisição</strong><small>Gerar a partir do orçamento</small></span>
@@ -589,6 +593,61 @@
         </section>
       </section>
 
+      <section id="dfpp-module" class="card hidden">
+        <div class="section-heading">
+          <div><p class="eyebrow">Documento de Formalização da Pesquisa de Preços</p><h2>Novo DFPP</h2></div>
+          <span class="badge">Anexo XIV · Portaria nº 033/2026</span>
+        </div>
+        <form id="dfpp-form">
+          <fieldset>
+            <legend>Objeto e parâmetros</legend>
+            <label>Objeto da contratação <span>*</span><textarea name="objeto" rows="3" required></textarea></label>
+            <label>Itens abrangidos<input name="itens" placeholder="Ex.: itens 1 a 7 ou todos" /></label>
+            <label>Parâmetros utilizados <span>*</span><textarea name="parametros" rows="3" required placeholder="Indique as fontes e os parâmetros consultados."></textarea></label>
+            <label>Justificativa para escolha dos parâmetros <span>*</span><textarea name="justificativa_parametros" rows="3" required></textarea></label>
+            <div class="grid two">
+              <label>Priorizou sistemas oficiais e contratações similares? <span>*</span><select name="parametros_priorizados" required><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+              <label>Obteve no mínimo três cotações? <span>*</span><select name="tres_cotacoes" required><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+            </div>
+            <label>Justificativa caso não tenham sido priorizadas as fontes oficiais<textarea name="justificativa_nao_priorizacao" rows="2"></textarea></label>
+            <label>Justificativa caso não tenham sido obtidos três preços<textarea name="justificativa_menos_tres" rows="2"></textarea></label>
+          </fieldset>
+          <fieldset>
+            <legend>Fornecedores e preços coletados</legend>
+            <label>Fornecedores consultados<textarea name="fornecedores_consultados" rows="2" placeholder="Informe os nomes, separados por ponto e vírgula."></textarea></label>
+            <label>Respostas recebidas<textarea name="fornecedores_respostas" rows="2"></textarea></label>
+            <label>Justificativa para escolha dos fornecedores<textarea name="justificativa_fornecedores" rows="2"></textarea></label>
+            <label>Série de preços coletados <span>*</span><textarea name="serie_precos" rows="5" required placeholder="Relacione fonte, item e preço encontrado."></textarea></label>
+            <label>Preços desconsiderados<textarea name="precos_desconsiderados" rows="3" placeholder="Informe a fonte, o valor e a razão; deixe vazio se nenhum."></textarea></label>
+          </fieldset>
+          <fieldset>
+            <legend>Metodologia, conclusão e responsável</legend>
+            <div class="grid two">
+              <label>Método utilizado <span>*</span><select name="metodo" required><option value="">Selecione...</option><option>Média</option><option>Mediana</option><option>Menor preço</option><option>Outro</option></select></label>
+              <label>Valor estimado (R$) <span>*</span><input name="valor_estimado" required placeholder="0,00" /></label>
+            </div>
+            <label>Justificativa da metodologia <span>*</span><textarea name="justificativa_metodo" rows="3" required></textarea></label>
+            <label>Memória de cálculo <span>*</span><textarea name="memoria_calculo" rows="5" required></textarea></label>
+            <label>Valor por extenso <span>*</span><input name="valor_extenso" required /></label>
+            <div class="grid three">
+              <label>Nome do responsável <span>*</span><input name="responsavel_nome" required /></label>
+              <label>Matrícula <span>*</span><input name="responsavel_matricula" required /></label>
+              <label>Cargo <span>*</span><input name="responsavel_cargo" required /></label>
+            </div>
+          </fieldset>
+          <div id="dfpp-status" class="status" role="status" aria-live="polite"></div>
+          <div class="form-actions">
+            <button id="dfpp-submit" type="submit"><span class="ion-icon icon-create" aria-hidden="true"></span>Gerar prévia do DFPP</button>
+            <button id="save-dfpp" class="secondary-button" type="button"><span class="ion-icon icon-save" aria-hidden="true"></span>Salvar rascunho</button>
+          </div>
+        </form>
+        <section id="dfpp-preview" class="preview hidden">
+          <div class="section-heading"><h2>Prévia do DFPP</h2><span class="badge">Modelo oficial estruturado</span></div>
+          <pre id="dfpp-result"></pre>
+          <button id="dfpp-download" class="download-button" type="button"><span class="ion-icon icon-download" aria-hidden="true"></span>Baixar DFPP em Word</button>
+        </section>
+      </section>
+
       <section id="tr-module" class="card hidden">
         <div class="section-heading">
           <div>
@@ -849,6 +908,6 @@
       </section>
     </main>
     <footer class="developer-credit">Developed by @luis.mfrk</footer>
-    <script src="/static/app.js?v=10"></script>
+    <script src="/static/app.js?v=11"></script>
   </body>
 </html>

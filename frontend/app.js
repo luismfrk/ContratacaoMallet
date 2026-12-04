@@ -29,6 +29,15 @@ const etpObrasResult = document.getElementById("etp-obras-result");
 const etpObrasDownload = document.getElementById("etp-obras-download");
 const showTr = document.getElementById("show-tr");
 const trModule = document.getElementById("tr-module");
+const showDfpp = document.getElementById("show-dfpp");
+const dfppModule = document.getElementById("dfpp-module");
+const dfppForm = document.getElementById("dfpp-form");
+const dfppStatus = document.getElementById("dfpp-status");
+const dfppSubmit = document.getElementById("dfpp-submit");
+const dfppPreview = document.getElementById("dfpp-preview");
+const dfppResult = document.getElementById("dfpp-result");
+const dfppDownload = document.getElementById("dfpp-download");
+const saveDfpp = document.getElementById("save-dfpp");
 const showRequisicao = document.getElementById("show-requisicao");
 const showAiWorkspace = document.getElementById("show-ai-workspace");
 const aiWorkspaceModule = document.getElementById("ai-workspace-module");
@@ -144,6 +153,7 @@ let ultimoETP = null;
 let ultimoETPObras = null;
 let tiposTR = [];
 let ultimoTR = null;
+let ultimoDFPP = null;
 let itensRequisicao = [];
 let gruposRequisicao = {};
 let metadadosRequisicao = {};
@@ -232,11 +242,13 @@ function mostrarModulo(nome) {
   dfdModule.classList.toggle("hidden", nome !== "dfd");
   etpModule.classList.toggle("hidden", nome !== "etp");
   trModule.classList.toggle("hidden", nome !== "tr");
+  dfppModule.classList.toggle("hidden", nome !== "dfpp");
   requisicaoModule.classList.toggle("hidden", nome !== "requisicao");
   aiWorkspaceModule.classList.toggle("hidden", nome !== "ai-workspace");
   showDfd.classList.toggle("active", nome === "dfd");
   showEtp.classList.toggle("active", nome === "etp");
   showTr.classList.toggle("active", nome === "tr");
+  showDfpp.classList.toggle("active", nome === "dfpp");
   showRequisicao.classList.toggle("active", nome === "requisicao");
   showAiWorkspace.classList.toggle("active", nome === "ai-workspace");
 }
@@ -254,6 +266,7 @@ function alternarModulo(nome) {
 showDfd.addEventListener("click", () => alternarModulo("dfd"));
 showEtp.addEventListener("click", () => alternarModulo("etp"));
 showTr.addEventListener("click", () => alternarModulo("tr"));
+showDfpp.addEventListener("click", () => alternarModulo("dfpp"));
 showRequisicao.addEventListener("click", () => alternarModulo("requisicao"));
 showAiWorkspace.addEventListener("click", () => alternarModulo("ai-workspace"));
 
@@ -674,6 +687,70 @@ trDownload.addEventListener("click", async () => {
   }
 });
 
+dfppForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!dfppForm.reportValidity()) return;
+  ultimoDFPP = { dados: Object.fromEntries(new FormData(dfppForm).entries()) };
+  dfppStatus.textContent = "Gerando a prévia...";
+  dfppStatus.className = "status";
+  dfppSubmit.disabled = true;
+  dfppPreview.classList.add("hidden");
+  try {
+    const response = await fetch("/api/dfpp/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ultimoDFPP),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || "Não foi possível gerar o DFPP.");
+    dfppResult.textContent = payload.resultado.conteudo;
+    dfppPreview.classList.remove("hidden");
+    dfppStatus.textContent = "Prévia gerada. Revise os dados antes de baixar.";
+    dfppStatus.className = "status success";
+    dfppPreview.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    dfppStatus.textContent = error.message || "Erro de comunicação com o servidor.";
+    dfppStatus.className = "status error";
+  } finally {
+    dfppSubmit.disabled = false;
+  }
+});
+
+dfppDownload.addEventListener("click", async () => {
+  if (!ultimoDFPP) return;
+  dfppDownload.disabled = true;
+  dfppStatus.textContent = "Preparando o DFPP em Word...";
+  try {
+    const response = await fetch("/api/dfpp/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ultimoDFPP),
+    });
+    if (!response.ok) {
+      const payload = await response.json();
+      throw new Error(payload.detail || "Não foi possível gerar o Word.");
+    }
+    const arquivo = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const nome = disposition.match(/filename="([^"]+)"/)?.[1] || "DFPP.docx";
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = nome;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    dfppStatus.textContent = "DFPP em Word gerado com sucesso.";
+    dfppStatus.className = "status success";
+  } catch (error) {
+    dfppStatus.textContent = error.message || "Erro de comunicação com o servidor.";
+    dfppStatus.className = "status error";
+  } finally {
+    dfppDownload.disabled = false;
+  }
+});
+
 function preencherFormulario(formulario, dados) {
   Object.entries(dados).forEach(([nome, valor]) => {
     if (nome === "itens") return;
@@ -800,6 +877,11 @@ async function carregarDocumento(documentoId) {
       trItems.innerHTML = "";
       (documento.dados.itens || [{}]).forEach(adicionarItemTR);
       configurarTR();
+    } else if (documento.tipo === "dfpp") {
+      mostrarModulo("dfpp");
+      ultimoDFPP = null;
+      dfppPreview.classList.add("hidden");
+      preencherFormulario(dfppForm, documento.dados);
     }
     workspaceStatus.textContent =
       `${documento.tipo.toUpperCase()} versão ${documento.versao} carregado` +
@@ -902,6 +984,9 @@ saveTr.addEventListener("click", () => {
   const solicitacao = solicitacaoTR();
   salvarRascunho("tr", solicitacao.tipo, solicitacao.dados);
 });
+saveDfpp.addEventListener("click", () =>
+  salvarRascunho("dfpp", "anexo_xiv", Object.fromEntries(new FormData(dfppForm).entries()))
+);
 
 function selecionarModoAutenticacao(modo) {
   modoAcesso = modo;
