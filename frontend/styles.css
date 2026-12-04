@@ -41,6 +41,7 @@ button { cursor: pointer; }
 .icon-document { --icon: url("/static/icons/document-text-outline.svg"); }
 .icon-analytics { --icon: url("/static/icons/analytics-outline.svg"); }
 .icon-clipboard { --icon: url("/static/icons/clipboard-outline.svg"); }
+.icon-cash { --icon: url("/static/icons/cash-outline.svg"); }
 .icon-add { --icon: url("/static/icons/add-circle-outline.svg"); }
 .icon-save { --icon: url("/static/icons/save-outline.svg"); }
 .icon-download { --icon: url("/static/icons/download-outline.svg"); }
